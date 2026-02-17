@@ -1,0 +1,139 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    text-decoration: none;
+    font-family: Arial, Helvetica, sans-serif;
+  
+
+}
+section{
+    padding: 100px 200px;
+    background-color: rgb(36, 6, 27);
+    min-height: 100vh;
+    width: 100%;
+   display: block;
+    
+
+}
+section .carte{
+    display: flex;
+    background-color: aliceblue;
+}
+section .carte .form,section .carte .color{
+    min-height: 80vh;
+    padding: 80px 90px;
+    border: 1px solid gray;
+    width: 100%;
+}
+section .carte .form{
+    
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+   justify-content:flex-start;
+   align-items: left;
+
+   
+    
+}
+section .carte .form .houssy{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: flex-start;
+    margin-bottom: 20px;
+}
+section .carte .form .houssy i{
+    color: brown;
+}
+section .carte .form p{
+font-size: 25px;
+font-weight: 500px;
+max-width: 280px;
+color: gray;
+}
+section .carte .form .reseaux{
+    display: flex;
+    gap: 15px;
+}
+section .carte .form .reseaux button{
+    height: 40px;
+    width: 200px;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+        box-shadow: -8px 1px 18px 0px gray;
+}
+#bleu{
+    background-color: rgb(6, 6, 145);
+}
+#vert{
+    background-color: rgb(6, 157, 6);
+}
+section .carte .form  .or {
+  font-size: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: 50px;
+}
+section .carte .form form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+section .carte .form form .group{
+    display: flex;
+    flex-direction: column;
+    
+   
+
+}
+section .carte .form form .group label{
+  font-size: 13px;
+  font-weight: 500;
+  color: gray;
+}
+section .carte .form form .group input{
+    height: 35px;
+    outline: none;
+    border: none;
+    box-shadow: 0px 2px rgba(173, 171, 171, 0.505); 
+    background-color: aliceblue;
+    font-size: 20px;
+    
+}
+section .carte .form form .group input:focus{
+    border-bottom: 1px solid violet;
+}
+section .carte .form form #groups{
+    display: flex;
+    justify-content: space-between;
+}
+section .carte .form form #groups a{
+     font-size: 15px;
+}
+section .carte .form form #groups a:hover{
+    text-decoration: underline;
+}
+section .carte .form .bouton{
+    display: flex;
+    gap: 40px;
+    align-items: center;
+}
+section .carte .form .bouton button{
+     height: 40px;
+    width: 150px;
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    background-color: antiquewhite;
+     box-shadow: -8px 1px 18px 0px gray;
+}
+#linea{
+      background-color: rgb(36, 6, 27);
+      color: #fff;
+}
+
+

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OtakuMap Cameroun — Maquette</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  --pink:#FF2D78; --cyan:#00E5FF; --yellow:#FFE600; --purple:#7B2FFF;
+  --dark:#08000F; --dark2:#12002A; --card:rgba(18,0,42,0.95);
+  --grey:#555; --light:#F8F4FF;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:#fff;font-family:'M PLUS Rounded 1c',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 50%,rgba(123,47,255,.15) 0,transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(255,45,120,.15) 0,transparent 55%),radial-gradient(ellipse at 55% 85%,rgba(0,229,255,.1) 0,transparent 55%);pointer-events:none;z-index:0;}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:62px;background:rgba(8,0,15,.93);backdrop-filter:blur(14px);border-bottom:2px solid var(--pink);box-shadow:0 0 24px rgba(255,45,120,.25);}
+.logo{font-family:‘Bangers’,cursive;font-size:1.9rem;letter-spacing:3px;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(255,45,120,.5));}
+.logo span{background:linear-gradient(90deg,var(--yellow),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:1.5rem;list-style:none;align-items:center;}
+.nav-links a{color:rgba(255,255,255,.65);text-decoration:none;font-weight:700;font-size:.82rem;letter-spacing:1px;text-transform:uppercase;transition:color .2s;cursor:pointer;}
+.nav-links a:hover,.nav-links a.active{color:var(--cyan);}
+.btn-nav{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff!important;padding:.35rem 1.1rem;border-radius:20px;font-weight:900;font-size:.8rem;box-shadow:0 0 14px rgba(255,45,120,.35);transition:transform .2s;}
+.btn-nav:hover{transform:scale(1.05);}
+
+/* ── PAGES ── */
+.page{display:none;position:relative;z-index:1;animation:fadeIn .4s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════ PAGE ACCUEIL ══════════════ */
+.hero{text-align:center;padding:4rem 2rem 2.5rem;position:relative;overflow:hidden;}
+.hero-tag{display:inline-block;background:var(--yellow);color:var(--dark);font-family:‘Bangers’,cursive;font-size:.9rem;letter-spacing:3px;padding:.22rem 1.1rem;border-radius:4px;margin-bottom:1rem;animation:ptag 2s infinite;}
+@keyframes ptag{0%,100%{box-shadow:0 0 0 0 rgba(255,230,0,.5)}50%{box-shadow:0 0 0 8px rgba(255,230,0,0)}}
+.hero h1{font-family:‘Bangers’,cursive;font-size:clamp(2.8rem,7vw,5.5rem);line-height:1;letter-spacing:4px;margin-bottom:.8rem;background:linear-gradient(135deg,#fff 0%,var(--cyan) 45%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(0,229,255,.35));animation:hglow 3s ease-in-out infinite alternate;}
+@keyframes hglow{from{filter:drop-shadow(0 0 12px rgba(0,229,255,.35))}to{filter:drop-shadow(0 0 28px rgba(255,45,120,.55))}}
+.hero p{font-size:1rem;color:rgba(255,255,255,.6);max-width:500px;margin:0 auto 2rem;line-height:1.6;}
+.float-icons{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.fi{position:absolute;font-size:2.2rem;opacity:.1;animation:float 6s ease-in-out infinite;}
+.fi:nth-child(1){top:12%;left:4%;animation-delay:0s}
+.fi:nth-child(2){top:18%;right:6%;animation-delay:1s}
+.fi:nth-child(3){bottom:18%;left:8%;animation-delay:2s}
+.fi:nth-child(4){bottom:22%;right:4%;animation-delay:1.5s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(8deg)}}
+
+/* Search */
+.search-wrap{max-width:820px;margin:0 auto 2.5rem;padding:0 1.5rem;}
+.search-box{display:flex;gap:.7rem;flex-wrap:wrap;background:var(--card);border:2px solid var(--purple);border-radius:14px;padding:.9rem 1.1rem;box-shadow:0 0 28px rgba(123,47,255,.2);}
+.sf{flex:1;min-width:130px;display:flex;flex-direction:column;gap:.25rem;}
+.sf label{font-size:.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--cyan);font-weight:700;}
+.sf select,.sf input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:.45rem .7rem;font-family:‘M PLUS Rounded 1c’,sans-serif;font-size:.85rem;outline:none;appearance:none;}
+.sf select option{background:#1a0035;}
+.btn-search{align-self:flex-end;background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff;border:none;border-radius:9px;padding:.55rem 1.5rem;font-family:‘Bangers’,cursive;font-size:1rem;letter-spacing:2px;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 0 14px rgba(0,229,255,.3);}
+.btn-search:hover{transform:scale(1.05);box-shadow:0 0 24px rgba(0,229,255,.55);}
+
+/* Stats */
+.stats{display:flex;justify-content:center;gap:3rem;margin-bottom:2.5rem;flex-wrap:wrap;}
+.stat{text-align:center;}
+.stat-n{font-family:‘Bangers’,cursive;font-size:2.6rem;letter-spacing:2px;background:linear-gradient(135deg,var(--yellow),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,.45);margin-top:.2rem;}
+
+/* Events grid */
+.section-title{font-family:‘Bangers’,cursive;font-size:1.8rem;letter-spacing:3px;margin-bottom:1.2rem;display:flex;align-items:center;gap:.6rem;padding:0 1.5rem;}
+.section-title::after{content:’’;flex:1;height:2px;background:linear-gradient(90deg,var(--pink),transparent);}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem;max-width:1200px;margin:0 auto;padding:0 1.5rem 3rem;}
+.ev-card{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;}
+.ev-card:hover{transform:translateY(-6px);box-shadow:0 10px 28px rgba(123,47,255,.28);}
+.ev-img{height:110px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;}
+.ev-img::after{content:’’;position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(8,0,15,.8));}
+.ci1{background:linear-gradient(135deg,#1a0035,#FF2D78 220%);}
+.ci2{background:linear-gradient(135deg,#001a35,#00E5FF 220%);}
+.ci3{background:linear-gradient(135deg,#1a1500,#FFE600 220%);}
+.ci4{background:linear-gradient(135deg,#0a001a,#7B2FFF 220%);}
+.ev-body{padding:.85rem 1rem;}
+.ev-city{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:.25rem;}
+.city-d{color:var(--pink)} .city-y{color:var(--cyan)}
+.ev-name{font-weight:900;font-size:.9rem;margin-bottom:.4rem;line-height:1.3;}
+.ev-date{font-size:.75rem;color:rgba(255,255,255,.45);}
+.ev-badge{display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.18rem .55rem;border-radius:20px;margin-top:.5rem;}
+.bc{background:rgba(255,45,120,.2);color:var(--pink);border:1px solid rgba(255,45,120,.35);}
+.bg2{background:rgba(123,47,255,.2);color:#b07aff;border:1px solid rgba(123,47,255,.35);}
+.bg3{background:rgba(0,229,255,.15);color:var(--cyan);border:1px solid rgba(0,229,255,.3);}
+.bg4{background:rgba(255,230,0,.15);color:var(--yellow);border:1px solid rgba(255,230,0,.3);}
+
+/* Contact buttons */
+.contact-section{display:flex;justify-content:center;gap:1rem;padding:1rem 1.5rem 3rem;flex-wrap:wrap;}
+.btn-contact{display:flex;align-items:center;gap:.6rem;padding:.7rem 1.6rem;border-radius:12px;border:none;font-family:‘M PLUS Rounded 1c’,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+.btn-wa{background:#25D366;color:#fff;box-shadow:0 0 16px rgba(37,211,102,.3);}
+.btn-wa:hover{transform:scale(1.04);box-shadow:0 0 24px rgba(37,211,102,.5);}
+.btn-mail{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 0 16px rgba(123,47,255,.3);}
+.btn-mail:hover{transform:scale(1.04);}
+
+/* ══════════════ PAGE CARTE ══════════════ */
+.carte-layout{display:grid;grid-template-columns:340px 1fr;gap:1.2rem;max-width:1280px;margin:1.5rem auto;padding:0 1.5rem 3rem;}
+.carte-panel{display:flex;flex-direction:column;gap:.8rem;max-height:600px;overflow-y:auto;padding-right:.3rem;}
+.carte-panel::-webkit-scrollbar{width:3px;}
+.carte-panel::-webkit-scrollbar-thumb{background:var(--purple);border-radius:3px;}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.3rem;}
+.panel-ttl{font-family:‘Bangers’,cursive;font-size:1.3rem;letter-spacing:2px;color:var(--cyan);}
+.ev-count{background:var(--pink);color:#fff;font-size:.7rem;font-weight:900;padding:.18rem .55rem;border-radius:20px;}
+.list-card{background:var(--card);border:1px solid rgba(123,47,255,.25);border-radius:12px;padding:.85rem 1rem;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;overflow:hidden;}
+.list-card::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;}
+.list-card.douala::before{background:var(--pink);}
+.list-card.yaounde::before{background:var(--cyan);}
+.list-card:hover{transform:translateX(4px);box-shadow:0 4px 18px rgba(123,47,255,.22);}
+.list-card.active{border-color:var(--pink);}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.4rem;margin-bottom:.4rem;}
+.lc-name{font-weight:900;font-size:.88rem;line-height:1.3;}
+.lc-meta{font-size:.73rem;color:rgba(255,255,255,.45);margin-bottom:.3rem;}
+.lc-lieu{font-size:.72rem;color:rgba(255,255,255,.35);}
+.remind-btn{margin-top:.6rem;background:transparent;border:1px solid rgba(255,230,0,.35);color:var(--yellow);font-size:.7rem;font-weight:700;font-family:‘M PLUS Rounded 1c’,sans-serif;padding:.25rem .7rem;border-radius:20px;cursor:pointer;transition:background .2s;}
+.remind-btn:hover,.remind-btn.on{background:rgba(255,230,0,.15);}
+.map-wrap{border-radius:16px;overflow:hidden;border:2px solid rgba(123,47,255,.35);box-shadow:0 0 36px rgba(123,47,255,.18);height:600px;position:relative;}
+#map{width:100%;height:100%;}
+.map-legend{position:absolute;bottom:.8rem;left:.8rem;z-index:999;background:rgba(8,0,15,.88);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:.65rem .9rem;font-size:.73rem;display:flex;flex-direction:column;gap:.35rem;}
+.leg-item{display:flex;align-items:center;gap:.45rem;color:rgba(255,255,255,.65);}
+.leg-dot{width:10px;height:10px;border-radius:50%;}
+.ld{background:var(--pink);box-shadow:0 0 5px var(--pink);}
+.ly{background:var(--cyan);box-shadow:0 0 5px var(--cyan);}
+
+/* ══════════════ PAGE DETAIL ══════════════ */
+.detail-wrap{max-width:860px;margin:2rem auto;padding:0 1.5rem 3rem;}
+.detail-banner{height:200px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:5rem;margin-bottom:1.5rem;background:linear-gradient(135deg,#1a0035,#FF2D78 200%);position:relative;overflow:hidden;}
+.detail-banner::after{content:’’;position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(8,0,15,.7));}
+.detail-city{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--pink);margin-bottom:.4rem;}
+.detail-title{font-family:‘Bangers’,cursive;font-size:2.2rem;letter-spacing:2px;margin-bottom:.8rem;}
+.detail-meta{display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.dm{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:rgba(255,255,255,.6);}
+.detail-desc{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:1.2rem;font-size:.9rem;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:1.2rem;}
+.detail-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-remind-big{background:linear-gradient(135deg,var(--yellow),#FFB300);color:var(--dark);border:none;border-radius:12px;padding:.75rem 1.8rem;font-family:‘Bangers’,cursive;font-size:1.1rem;letter-spacing:2px;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 0 16px rgba(255,230,0,.3);}
+.btn-remind-big:hover{transform:scale(1.04);box-shadow:0 0 28px rgba(255,230,0,.5);}
+.btn-share{background:transparent;border:2px solid rgba(37,211,102,.5);color:#25D366;border-radius:12px;padding:.75rem 1.8rem;font-family:‘Bangers’,cursive;font-size:1.1rem;letter-spacing:2px;cursor:pointer;transition:background .2s;}
+.btn-share:hover{background:rgba(37,211,102,.1);}
+
+/* ══════════════ PAGE AUTH ══════════════ */
+.auth-wrap{max-width:420px;margin:3rem auto;padding:0 1.5rem 3rem;}
+.auth-box{background:var(--card);border:2px solid var(--purple);border-radius:20px;padding:2.2rem;box-shadow:0 0 50px rgba(123,47,255,.3);}
+.auth-title{font-family:‘Bangers’,cursive;font-size:2rem;letter-spacing:3px;text-align:center;margin-bottom:.2rem;background:linear-gradient(135deg,var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.auth-sub{text-align:center;font-size:.78rem;color:rgba(255,255,255,.4);margin-bottom:1.5rem;}
+.auth-tabs{display:flex;background:rgba(255,255,255,.05);border-radius:10px;padding:3px;margin-bottom:1.3rem;}
+.auth-tab{flex:1;text-align:center;padding:.45rem;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;color:rgba(255,255,255,.45);transition:all .2s;}
+.auth-tab.active{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;}
+.fg{margin-bottom:.9rem;}
+.fg label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.45);margin-bottom:.35rem;}
+.fg input,.fg select{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;padding:.65rem .9rem;font-family:‘M PLUS Rounded 1c’,sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+.fg input:focus{border-color:var(--purple);}
+.fg select option{background:#1a0035;}
+.btn-auth{width:100%;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:none;border-radius:12px;padding:.8rem;font-family:‘Bangers’,cursive;font-size:1.15rem;letter-spacing:2px;cursor:pointer;margin-top:.4rem;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 18px rgba(255,45,120,.28);}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(255,45,120,.45);}
+.auth-notice{background:rgba(255,230,0,.1);border:1px solid rgba(255,230,0,.3);border-radius:10px;padding:.75rem;margin-top:1rem;font-size:.78rem;color:var(--yellow);text-align:center;line-height:1.5;}
+
+/* ══════════════ PAGE PROFIL ══════════════ */
+.profil-wrap{max-width:760px;margin:2rem auto;padding:0 1.5rem 3rem;}
+.profil-header{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;margin-bottom:1.2rem;}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.8rem;border:3px solid var(--pink);box-shadow:0 0 16px rgba(255,45,120,.35);flex-shrink:0;}
+.profil-name{font-family:‘Bangers’,cursive;font-size:1.6rem;letter-spacing:2px;}
+.profil-info{font-size:.8rem;color:rgba(255,255,255,.5);margin-top:.2rem;}
+.abonnement-card{background:var(--card);border:1px solid rgba(255,230,0,.25);border-radius:14px;padding:1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.abo-info .abo-title{font-family:‘Bangers’,cursive;font-size:1.2rem;color:var(--yellow);letter-spacing:1px;}
+.abo-info .abo-status{font-size:.8rem;color:rgba(255,255,255,.5);margin-top:.2rem;}
+.btn-payer{background:linear-gradient(135deg,var(--yellow),#FF8F00);color:var(--dark);border:none;border-radius:10px;padding:.6rem 1.4rem;font-family:‘Bangers’,cursive;font-size:1rem;letter-spacing:1px;cursor:pointer;transition:transform .2s;}
+.btn-payer:hover{transform:scale(1.04);}
+.rappels-section .rs-title{font-family:‘Bangers’,cursive;font-size:1.3rem;letter-spacing:2px;color:var(--cyan);margin-bottom:.8rem;}
+.rappel-item{background:var(--card);border:1px solid rgba(0,229,255,.15);border-radius:12px;padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;flex-wrap:wrap;gap:.5rem;}
+.ri-name{font-weight:700;font-size:.88rem;}
+.ri-date{font-size:.75rem;color:rgba(255,255,255,.45);}
+.ri-badge{font-size:.65rem;font-weight:700;padding:.18rem .55rem;border-radius:20px;background:rgba(0,229,255,.15);color:var(--cyan);border:1px solid rgba(0,229,255,.3);}
+.btn-del{background:rgba(255,45,120,.15);border:1px solid rgba(255,45,120,.3);color:var(--pink);font-size:.7rem;font-weight:700;font-family:‘M PLUS Rounded 1c’,sans-serif;padding:.2rem .6rem;border-radius:20px;cursor:pointer;}
+
+/* ══════════════ PAGE PAIEMENT ══════════════ */
+.pay-wrap{max-width:500px;margin:2rem auto;padding:0 1.5rem 3rem;}
+.pay-box{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:2rem;text-align:center;}
+.pay-title{font-family:‘Bangers’,cursive;font-size:2rem;letter-spacing:3px;margin-bottom:.4rem;color:var(--yellow);}
+.pay-price{font-family:‘Bangers’,cursive;font-size:4rem;letter-spacing:2px;background:linear-gradient(135deg,var(--yellow),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.pay-unit{font-size:.9rem;color:rgba(255,255,255,.45);margin-bottom:1.5rem;}
+.pay-features{text-align:left;margin-bottom:1.8rem;}
+.pay-feature{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:rgba(255,255,255,.7);margin-bottom:.5rem;}
+.pf-check{color:#25D366;font-size:1rem;}
+.pay-methods{display:flex;flex-direction:column;gap:.8rem;}
+.btn-orange{background:linear-gradient(135deg,#FF6B00,#FF8F00);color:#fff;border:none;border-radius:12px;padding:.85rem;font-family:‘Bangers’,cursive;font-size:1.1rem;letter-spacing:2px;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 0 16px rgba(255,107,0,.3);}
+.btn-orange:hover{transform:scale(1.03);box-shadow:0 0 28px rgba(255,107,0,.5);}
+.btn-mtn{background:linear-gradient(135deg,#FFD700,#FFB300);color:var(--dark);border:none;border-radius:12px;padding:.85rem;font-family:‘Bangers’,cursive;font-size:1.1rem;letter-spacing:2px;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 0 16px rgba(255,215,0,.3);}
+.btn-mtn:hover{transform:scale(1.03);box-shadow:0 0 28px rgba(255,215,0,.5);}
+
+/* ══════════════ PAGE ADMIN ══════════════ */
+.admin-layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 62px);}
+.admin-sidebar{background:rgba(10,0,20,.97);border-right:1px solid rgba(255,255,255,.07);padding:1.5rem 1rem;}
+.admin-logo{font-family:‘Bangers’,cursive;font-size:1.3rem;letter-spacing:2px;color:var(--pink);margin-bottom:1.5rem;padding-bottom:.8rem;border-bottom:1px solid rgba(255,255,255,.07);}
+.admin-menu{list-style:none;display:flex;flex-direction:column;gap:.3rem;}
+.admin-menu li a{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;border-radius:8px;color:rgba(255,255,255,.55);text-decoration:none;font-size:.82rem;font-weight:700;transition:background .2s,color .2s;cursor:pointer;}
+.admin-menu li a:hover,.admin-menu li a.active{background:rgba(123,47,255,.2);color:#fff;}
+.admin-content{padding:1.8rem;overflow-y:auto;}
+.admin-title{font-family:‘Bangers’,cursive;font-size:1.8rem;letter-spacing:3px;color:var(--cyan);margin-bottom:1.3rem;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.5rem;}
+.kpi{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:1rem;text-align:center;}
+.kpi-n{font-family:‘Bangers’,cursive;font-size:2.2rem;letter-spacing:1px;}
+.kpi-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.4);margin-top:.2rem;}
+.kpi:nth-child(1) .kpi-n{color:var(--cyan);}
+.kpi:nth-child(2) .kpi-n{color:var(--pink);}
+.kpi:nth-child(3) .kpi-n{color:var(--yellow);}
+.kpi:nth-child(4) .kpi-n{color:#7dff8a;}
+.admin-table-wrap{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;}
+.atw-header{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.07);}
+.atw-title{font-family:‘Bangers’,cursive;font-size:1.1rem;letter-spacing:2px;color:var(--cyan);}
+.btn-add{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:none;border-radius:8px;padding:.38rem .9rem;font-size:.75rem;font-weight:700;cursor:pointer;font-family:‘M PLUS Rounded 1c’,sans-serif;}
+table{width:100%;border-collapse:collapse;}
+th{background:rgba(123,47,255,.15);color:rgba(255,255,255,.5);font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;padding:.65rem 1rem;text-align:left;}
+td{padding:.65rem 1rem;font-size:.82rem;color:rgba(255,255,255,.75);border-bottom:1px solid rgba(255,255,255,.05);}
+tr:hover td{background:rgba(255,255,255,.02);}
+.status{font-size:.65rem;font-weight:700;padding:.18rem .55rem;border-radius:20px;}
+.s-active{background:rgba(125,255,138,.15);color:#7dff8a;border:1px solid rgba(125,255,138,.3);}
+.s-pending{background:rgba(255,230,0,.15);color:var(--yellow);border:1px solid rgba(255,230,0,.3);}
+.s-expired{background:rgba(255,45,120,.15);color:var(--pink);border:1px solid rgba(255,45,120,.3);}
+.action-btns{display:flex;gap:.4rem;}
+.btn-approve{background:rgba(125,255,138,.15);border:1px solid rgba(125,255,138,.3);color:#7dff8a;font-size:.65rem;font-weight:700;padding:.18rem .55rem;border-radius:20px;cursor:pointer;font-family:‘M PLUS Rounded 1c’,sans-serif;}
+.btn-reject{background:rgba(255,45,120,.15);border:1px solid rgba(255,45,120,.3);color:var(--pink);font-size:.65rem;font-weight:700;padding:.18rem .55rem;border-radius:20px;cursor:pointer;font-family:‘M PLUS Rounded 1c’,sans-serif;}
+.btn-edit{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.25);color:var(--cyan);font-size:.65rem;font-weight:700;padding:.18rem .55rem;border-radius:20px;cursor:pointer;font-family:‘M PLUS Rounded 1c’,sans-serif;}
+.btn-del-a{background:rgba(255,45,120,.12);border:1px solid rgba(255,45,120,.25);color:var(--pink);font-size:.65rem;font-weight:700;padding:.18rem .55rem;border-radius:20px;cursor:pointer;font-family:‘M PLUS Rounded 1c’,sans-serif;}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:1;text-align:center;padding:1.5rem;border-top:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.28);font-size:.78rem;}
+footer span{color:var(--pink);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--card);border:1px solid var(--yellow);border-radius:12px;padding:.7rem 1.1rem;font-size:.82rem;font-weight:700;color:var(--yellow);z-index:3000;display:none;align-items:center;gap:.45rem;box-shadow:0 0 18px rgba(255,230,0,.18);animation:tin .3s ease;}
+.toast.show{display:flex;}
+@keyframes tin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* Leaflet popup */
+.leaflet-popup-content-wrapper{background:#12002a!important;border:1px solid var(--purple)!important;border-radius:12px!important;box-shadow:0 0 22px rgba(123,47,255,.4)!important;color:#fff!important;}
+.leaflet-popup-tip{background:#12002a!important;}
+.popup-n{font-weight:900;font-size:.95rem;margin-bottom:.3rem;}
+.popup-d{font-size:.78rem;color:rgba(255,255,255,.55);margin-bottom:.18rem;}
+
+@media(max-width:900px){
+.carte-layout{grid-template-columns:1fr;}
+.map-wrap{height:340px;}
+.carte-panel{max-height:360px;}
+.kpi-grid{grid-template-columns:repeat(2,1fr);}
+.admin-layout{grid-template-columns:1fr;}
+.admin-sidebar{display:none;}
+}
+</style>
+
+</head>
+<body>
+
+<!-- NAV -->
+
+<nav>
+  <div class="logo">Otaku<span>Map</span> 🇨🇲</div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('accueil')" class="active" id="nl-accueil">Accueil</a></li>
+    <li><a onclick="showPage('carte')"   id="nl-carte">Carte</a></li>
+    <li><a onclick="showPage('events')"  id="nl-events">Événements</a></li>
+    <li><a onclick="showPage('profil')"  id="nl-profil">Mon Profil</a></li>
+    <li><a onclick="showPage('admin')"   id="nl-admin">Admin</a></li>
+    <li><a onclick="showPage('auth')"    class="btn-nav" id="nl-auth">Connexion</a></li>
+  </ul>
+</nav>
+
+<!-- ════════ PAGE ACCUEIL ════════ -->
+
+<div class="page active" id="page-accueil">
+  <section class="hero">
+    <div class="float-icons">
+      <div class="fi">⚡</div><div class="fi">🌸</div>
+      <div class="fi">⭐</div><div class="fi">🎌</div>
+    </div>
+    <div class="hero-tag">DOUALA &amp; YAOUNDÉ</div>
+    <h1>Trouve Ton<br>Événement Otaku</h1>
+    <p>La plateforme des fans d'anime, manga et culture japonaise au Cameroun. Conventions, cosplay, projections — tout en un endroit.</p>
+  </section>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <div class="sf"><label>📍 Ville</label>
+        <select><option value="">Toutes</option><option>Douala</option><option>Yaoundé</option></select></div>
+      <div class="sf"><label>📅 Date</label><input type="date"></div>
+      <div class="sf"><label>🎭 Type</label>
+        <select><option>Tous</option><option>Convention</option><option>Cosplay</option><option>Gaming</option><option>Projection</option></select></div>
+      <div class="sf"><label>🔍 Nom</label><input type="text" placeholder="Nom de l'événement..."></div>
+      <button class="btn-search">RECHERCHER</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n">12</div><div class="stat-l">Événements à venir</div></div>
+    <div class="stat"><div class="stat-n">2</div><div class="stat-l">Villes couvertes</div></div>
+    <div class="stat"><div class="stat-n">850+</div><div class="stat-l">Otakus inscrits</div></div>
+  </div>
+
+  <div class="section-title" style="color:var(--yellow)">⚡ ÉVÉNEMENTS À VENIR</div>
+  <div class="events-grid">
+    <div class="ev-card" onclick="showDetail(0)">
+      <div class="ev-img ci1">🌸</div>
+      <div class="ev-body"><div class="ev-city city-d">Douala</div>
+        <div class="ev-name">Sakura Con Douala 2025</div>
+        <div class="ev-date">📅 15 Mars 2025</div>
+        <div class="ev-badge bc">🌸 Convention</div></div>
+    </div>
+    <div class="ev-card" onclick="showDetail(1)">
+      <div class="ev-img ci2">🎮</div>
+      <div class="ev-body"><div class="ev-city city-y">Yaoundé</div>
+        <div class="ev-name">Tournoi Gaming Anime</div>
+        <div class="ev-date">📅 22 Mars 2025</div>
+        <div class="ev-badge bg3">🎮 Gaming</div></div>
+    </div>
+    <div class="ev-card" onclick="showDetail(2)">
+      <div class="ev-img ci3">🎭</div>
+      <div class="ev-body"><div class="ev-city city-d">Douala</div>
+        <div class="ev-name">Concours Cosplay #5</div>
+        <div class="ev-date">📅 05 Avril 2025</div>
+        <div class="ev-badge bg2">🎭 Cosplay</div></div>
+    </div>
+    <div class="ev-card" onclick="showDetail(3)">
+      <div class="ev-img ci4">🎬</div>
+      <div class="ev-body"><div class="ev-city city-y">Yaoundé</div>
+        <div class="ev-name">Nuit des Animés</div>
+        <div class="ev-date">📅 12 Avril 2025</div>
+        <div class="ev-badge bg4">🎬 Projection</div></div>
+    </div>
+    <div class="ev-card" onclick="showDetail(4)">
+      <div class="ev-img ci1">🛍️</div>
+      <div class="ev-body"><div class="ev-city city-d">Douala</div>
+        <div class="ev-name">Vente Manga &amp; Merch</div>
+        <div class="ev-date">📅 20 Avril 2025</div>
+        <div class="ev-badge bc">🌸 Convention</div></div>
+    </div>
+    <div class="ev-card" onclick="showDetail(5)">
+      <div class="ev-img ci2">🌿</div>
+      <div class="ev-body"><div class="ev-city city-y">Yaoundé</div>
+        <div class="ev-name">Otaku Picnic Yaoundé</div>
+        <div class="ev-date">📅 03 Mai 2025</div>
+        <div class="ev-badge bc">🌸 Convention</div></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="color:var(--cyan)">💬 NOUS CONTACTER</div>
+  <div class="contact-section">
+    <button class="btn-contact btn-wa">💬 WhatsApp</button>
+    <button class="btn-contact btn-mail">✉️ Envoyer un Email</button>
+  </div>
+
+  <footer>Fait avec <span>❤️</span> pour la communauté Otaku du Cameroun · OtakuMap 2025</footer>
+</div>
+
+<!-- ════════ PAGE CARTE ════════ -->
+
+<div class="page" id="page-carte">
+  <div class="carte-layout">
+    <div>
+      <div class="panel-hdr">
+        <div class="panel-ttl">🗓 ÉVÉNEMENTS</div>
+        <div class="ev-count">6 résultats</div>
+      </div>
+      <div class="carte-panel" id="carte-list"></div>
+    </div>
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-legend">
+        <div class="leg-item"><div class="leg-dot ld"></div> Douala</div>
+        <div class="leg-item"><div class="leg-dot ly"></div> Yaoundé</div>
+      </div>
+    </div>
+  </div>
+  <footer>Fait avec <span>❤️</span> pour la communauté Otaku du Cameroun · OtakuMap 2025</footer>
+</div>
+
+<!-- ════════ PAGE EVENTS ════════ -->
+
+<div class="page" id="page-events">
+  <div style="max-width:1200px;margin:2rem auto;padding:0 1.5rem 3rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:1rem;">
+      <div class="admin-title" style="margin:0">🗓 TOUS LES ÉVÉNEMENTS</div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+        <select style="background:var(--card);border:1px solid rgba(123,47,255,.4);color:#fff;padding:.45rem .8rem;border-radius:8px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.82rem;outline:none;">
+          <option>Toutes les villes</option><option>Douala</option><option>Yaoundé</option></select>
+        <select style="background:var(--card);border:1px solid rgba(123,47,255,.4);color:#fff;padding:.45rem .8rem;border-radius:8px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.82rem;outline:none;">
+          <option>Tous les types</option><option>Convention</option><option>Cosplay</option><option>Gaming</option><option>Projection</option></select>
+        <input type="date" style="background:var(--card);border:1px solid rgba(123,47,255,.4);color:#fff;padding:.45rem .8rem;border-radius:8px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.82rem;outline:none;">
+      </div>
+    </div>
+    <div class="events-grid">
+      <div class="ev-card" onclick="showDetail(0)"><div class="ev-img ci1">🌸</div><div class="ev-body"><div class="ev-city city-d">Douala</div><div class="ev-name">Sakura Con Douala 2025</div><div class="ev-date">📅 15 Mars 2025</div><div class="ev-badge bc">🌸 Convention</div></div></div>
+      <div class="ev-card" onclick="showDetail(1)"><div class="ev-img ci2">🎮</div><div class="ev-body"><div class="ev-city city-y">Yaoundé</div><div class="ev-name">Tournoi Gaming Anime</div><div class="ev-date">📅 22 Mars 2025</div><div class="ev-badge bg3">🎮 Gaming</div></div></div>
+      <div class="ev-card" onclick="showDetail(2)"><div class="ev-img ci3">🎭</div><div class="ev-body"><div class="ev-city city-d">Douala</div><div class="ev-name">Concours Cosplay #5</div><div class="ev-date">📅 05 Avril 2025</div><div class="ev-badge bg2">🎭 Cosplay</div></div></div>
+      <div class="ev-card" onclick="showDetail(3)"><div class="ev-img ci4">🎬</div><div class="ev-body"><div class="ev-city city-y">Yaoundé</div><div class="ev-name">Nuit des Animés</div><div class="ev-date">📅 12 Avril 2025</div><div class="ev-badge bg4">🎬 Projection</div></div></div>
+      <div class="ev-card" onclick="showDetail(4)"><div class="ev-img ci1">🛍️</div><div class="ev-body"><div class="ev-city city-d">Douala</div><div class="ev-name">Vente Manga &amp; Merch</div><div class="ev-date">📅 20 Avril 2025</div><div class="ev-badge bc">🌸 Convention</div></div></div>
+      <div class="ev-card" onclick="showDetail(5)"><div class="ev-img ci2">🌿</div><div class="ev-body"><div class="ev-city city-y">Yaoundé</div><div class="ev-name">Otaku Picnic Yaoundé</div><div class="ev-date">📅 03 Mai 2025</div><div class="ev-badge bc">🌸 Convention</div></div></div>
+    </div>
+  </div>
+  <footer>Fait avec <span>❤️</span> pour la communauté Otaku du Cameroun · OtakuMap 2025</footer>
+</div>
+
+<!-- ════════ PAGE DETAIL ════════ -->
+
+<div class="page" id="page-detail">
+  <div class="detail-wrap">
+    <button onclick="goBack()" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);padding:.4rem 1rem;border-radius:8px;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.82rem;margin-bottom:1.2rem;">← Retour</button>
+    <div class="detail-banner" id="detail-banner">🌸</div>
+    <div class="detail-city" id="detail-city">Douala</div>
+    <div class="detail-title" id="detail-title">Sakura Con Douala 2025</div>
+    <div class="detail-meta">
+      <div class="dm">📅 <span id="detail-date">15 Mars 2025</span></div>
+      <div class="dm">📍 <span id="detail-lieu">Palais des Congrès, Douala</span></div>
+      <div class="dm">💰 <span id="detail-prix">Entrée gratuite</span></div>
+    </div>
+    <div class="detail-desc" id="detail-desc">La grande convention anime de Douala revient pour une 5ème édition encore plus grande ! Cosplay, jeux, projections, vente de merch, concours et bien plus encore sur 3 jours non-stop.</div>
+    <div class="detail-actions">
+      <button class="btn-remind-big" onclick="showToast('🔔 Rappel activé pour cet événement !')">🔔 ME RAPPELER</button>
+      <button class="btn-share" onclick="showToast('💬 Partage WhatsApp ouvert !')">💬 PARTAGER</button>
+    </div>
+  </div>
+  <footer>Fait avec <span>❤️</span> pour la communauté Otaku du Cameroun · OtakuMap 2025</footer>
+</div>
+
+<!-- ════════ PAGE AUTH ════════ -->
+
+<div class="page" id="page-auth">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-title">BIENVENUE</div>
+      <div class="auth-sub">Rejoins la communauté Otaku du Cameroun 🎌</div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab(this,'login')">Connexion</div>
+        <div class="auth-tab" onclick="switchAuthTab(this,'register')">Inscription</div>
+      </div>
+      <div id="login-form">
+        <div class="fg"><label>Email</label><input type="email" placeholder="ton@email.com"></div>
+        <div class="fg"><label>Mot de passe</label><input type="password" placeholder="••••••••"></div>
+        <button class="btn-auth" onclick="showPage('profil');showToast('✅ Connexion réussie !')">SE CONNECTER</button>
+      </div>
+      <div id="register-form" style="display:none">
+        <div class="fg"><label>Pseudo</label><input type="text" placeholder="NarutoFan237"></div>
+        <div class="fg"><label>Email</label><input type="email" placeholder="ton@email.com"></div>
+        <div class="fg"><label>Ville</label>
+          <select><option>Douala</option><option>Yaoundé</option></select></div>
+        <div class="fg"><label>Mot de passe</label><input type="password" placeholder="••••••••"></div>
+        <button class="btn-auth" onclick="showToast('📨 Compte créé ! En attente d\'approbation.')">S'INSCRIRE</button>
+        <div class="auth-notice">⏳ Après inscription, votre compte sera examiné par un administrateur avant activation.</div>
+      </div>
+    </div>
+  </div>
+  <footer>Fait avec <span>❤️</span> pour la communauté Otaku du Cameroun · OtakuMap 2025</footer>
+</div>
+
+<!-- ════════ PAGE PROFIL ════════ -->
+
+<div class="page" id="page-profil">
+  <div class="profil-wrap">
+    <div class="profil-header">
+      <div class="avatar">🐱</div>
+      <div>
+        <div class="profil-name">NarutoFan237</div>
+        <div class="profil-info">📧 naruto@email.com &nbsp;·&nbsp; 📍 Douala</div>
+      </div>
+    </div>
+    <div class="abonnement-card">
+      <div class="abo-info">
+        <div class="abo-title">💰 Abonnement Mensuel</div>
+        <div class="abo-status">Statut : <span style="color:var(--pink);font-weight:700;">Expiré</span> · Dernier paiement : 15 Jan 2025</div>
+      </div>
+      <button class="btn-payer" onclick="showPage('paiement')">PAYER 500 FCFA</button>
+    </div>
+    <div class="rappels-section">
+      <div class="rs-title">🔔 MES RAPPELS ACTIVÉS</div>
+      <div class="rappel-item">
+        <div><div class="ri-name">Sakura Con Douala 2025</div><div class="ri-date">📅 15 Mars 2025 · Rappel J-7</div></div>
+        <div style="display:flex;align-items:center;gap:.6rem;">
+          <div class="ri-badge">Actif</div>
+          <button class="btn-del" onclick="showToast('🗑 Rappel supprimé')">Supprimer</button>
+        </div>
+      </div>
+      <div class="rappel-item">
+        <div><div class="ri-name">Concours Cosplay #5</div><div class="ri-date">📅 05 Avril 2025 · Rappel J-3</div></div>
+        <div style="display:flex;align-items:center;gap:.6rem;">
+          <div class="ri-badge">Actif</div>
+          <button class="btn-del" onclick="showToast('🗑 Rappel supprimé')">Supprimer</button>
+        </div>
+      </div>
+      <div class="rappel-item">
+        <div><div class="ri-name">Nuit des Animés</div><div class="ri-date">📅 12 Avril 2025 · Rappel J-1</div></div>
+        <div style="display:flex;align-items:center;gap:.6rem;">
+          <div class="ri-badge">Actif</div>
+          <button class="btn-del" onclick="showToast('🗑 Rappel supprimé')">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>Fait avec <span>❤️</span> pour la communauté Otaku du Cameroun · OtakuMap 2025</footer>
+</div>
+
+<!-- ════════ PAGE PAIEMENT ════════ -->
+
+<div class="page" id="page-paiement">
+  <div class="pay-wrap">
+    <div class="pay-box">
+      <div class="pay-title">ABONNEMENT</div>
+      <div class="pay-price">500</div>
+      <div class="pay-unit">FCFA / mois</div>
+      <div class="pay-features">
+        <div class="pay-feature"><span class="pf-check">✅</span> Accès à tous les événements</div>
+        <div class="pay-feature"><span class="pf-check">✅</span> Rappels automatiques illimités</div>
+        <div class="pay-feature"><span class="pf-check">✅</span> Carte interactive complète</div>
+        <div class="pay-feature"><span class="pf-check">✅</span> Profil personnalisé</div>
+      </div>
+      <div class="pay-methods">
+        <button class="btn-orange" onclick="showToast('🟠 Redirection Orange Money...')">🟠 PAYER VIA ORANGE MONEY</button>
+        <button class="btn-mtn" onclick="showToast('🟡 Redirection MTN MoMo...')">🟡 PAYER VIA MTN MOMO</button>
+      </div>
+    </div>
+  </div>
+  <footer>Fait avec <span>❤️</span> pour la communauté Otaku du Cameroun · OtakuMap 2025</footer>
+</div>
+
+<!-- ════════ PAGE ADMIN ════════ -->
+
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div class="admin-logo">⚙️ ADMIN</div>
+      <ul class="admin-menu">
+        <li><a class="active" onclick="showAdminSection('dashboard')">📊 Dashboard</a></li>
+        <li><a onclick="showAdminSection('evenements')">📅 Événements</a></li>
+        <li><a onclick="showAdminSection('utilisateurs')">👥 Utilisateurs</a></li>
+        <li><a onclick="showAdminSection('paiements')">💳 Paiements</a></li>
+        <li><a onclick="showAdminSection('rappels')">🔔 Rappels</a></li>
+      </ul>
+    </div>
+    <div class="admin-content">
+
+```
+  <!-- DASHBOARD -->
+  <div id="admin-dashboard">
+    <div class="admin-title">📊 TABLEAU DE BORD</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-n">850</div><div class="kpi-l">Inscrits total</div></div>
+      <div class="kpi"><div class="kpi-n">12</div><div class="kpi-l">Événements actifs</div></div>
+      <div class="kpi"><div class="kpi-n">4</div><div class="kpi-l">En attente</div></div>
+      <div class="kpi"><div class="kpi-n">425k</div><div class="kpi-l">Revenus FCFA</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem;">
+      <div class="admin-table-wrap">
+        <div class="atw-header"><div class="atw-title">Inscrits par ville</div></div>
+        <table>
+          <tr><th>Ville</th><th>Inscrits</th><th>%</th></tr>
+          <tr><td>Douala</td><td>510</td><td><span class="status s-active">60%</span></td></tr>
+          <tr><td>Yaoundé</td><td>340</td><td><span class="status s-pending">40%</span></td></tr>
+        </table>
+      </div>
+      <div class="admin-table-wrap">
+        <div class="atw-header"><div class="atw-title">Événements populaires</div></div>
+        <table>
+          <tr><th>Événement</th><th>Vues</th></tr>
+          <tr><td>Sakura Con Douala</td><td>320</td></tr>
+          <tr><td>Tournoi Gaming</td><td>215</td></tr>
+          <tr><td>Cosplay #5</td><td>180</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉVÉNEMENTS -->
+  <div id="admin-evenements" style="display:none">
+    <div class="admin-title">📅 GESTION DES ÉVÉNEMENTS</div>
+    <div class="admin-table-wrap">
+      <div class="atw-header">
+        <div class="atw-title">Tous les événements</div>
+        <button class="btn-add" onclick="showToast('➕ Formulaire d\'ajout ouvert')">+ Ajouter</button>
+      </div>
+      <table>
+        <tr><th>Événement</th><th>Ville</th><th>Date</th><th>Type</th><th>Actions</th></tr>
+        <tr><td>Sakura Con Douala 2025</td><td>Douala</td><td>15 Mars 2025</td><td><span class="status s-active">Convention</span></td><td><div class="action-btns"><button class="btn-edit" onclick="showToast('✏️ Modification...')">Modifier</button><button class="btn-del-a" onclick="showToast('🗑 Supprimé')">Supprimer</button></div></td></tr>
+        <tr><td>Tournoi Gaming Anime</td><td>Yaoundé</td><td>22 Mars 2025</td><td><span class="status s-pending">Gaming</span></td><td><div class="action-btns"><button class="btn-edit" onclick="showToast('✏️ Modification...')">Modifier</button><button class="btn-del-a" onclick="showToast('🗑 Supprimé')">Supprimer</button></div></td></tr>
+        <tr><td>Concours Cosplay #5</td><td>Douala</td><td>05 Avr 2025</td><td><span class="status s-active">Cosplay</span></td><td><div class="action-btns"><button class="btn-edit" onclick="showToast('✏️ Modification...')">Modifier</button><button class="btn-del-a" onclick="showToast('🗑 Supprimé')">Supprimer</button></div></td></tr>
+        <tr><td>Nuit des Animés</td><td>Yaoundé</td><td>12 Avr 2025</td><td><span class="status s-pending">Projection</span></td><td><div class="action-btns"><button class="btn-edit" onclick="showToast('✏️ Modification...')">Modifier</button><button class="btn-del-a" onclick="showToast('🗑 Supprimé')">Supprimer</button></div></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- UTILISATEURS -->
+  <div id="admin-utilisateurs" style="display:none">
+    <div class="admin-title">👥 GESTION DES UTILISATEURS</div>
+    <div class="admin-table-wrap">
+      <div class="atw-header"><div class="atw-title">Comptes en attente d'approbation</div></div>
+      <table>
+        <tr><th>Pseudo</th><th>Email</th><th>Ville</th><th>Inscription</th><th>Actions</th></tr>
+        <tr><td>SasukeYaoundé</td><td>sasuke@email.com</td><td>Yaoundé</td><td>14 Fév 2025</td><td><div class="action-btns"><button class="btn-approve" onclick="showToast('✅ Compte approuvé !')">Approuver</button><button class="btn-reject" onclick="showToast('❌ Compte rejeté')">Rejeter</button></div></td></tr>
+        <tr><td>LuffyDouala</td><td>luffy@email.com</td><td>Douala</td><td>13 Fév 2025</td><td><div class="action-btns"><button class="btn-approve" onclick="showToast('✅ Compte approuvé !')">Approuver</button><button class="btn-reject" onclick="showToast('❌ Compte rejeté')">Rejeter</button></div></td></tr>
+      </table>
+    </div>
+    <div style="height:.9rem"></div>
+    <div class="admin-table-wrap">
+      <div class="atw-header"><div class="atw-title">Tous les comptes</div></div>
+      <table>
+        <tr><th>Pseudo</th><th>Email</th><th>Ville</th><th>Abonnement</th><th>Actions</th></tr>
+        <tr><td>NarutoFan237</td><td>naruto@email.com</td><td>Douala</td><td><span class="status s-expired">Expiré</span></td><td><div class="action-btns"><button class="btn-del-a" onclick="showToast('⛔ Compte suspendu')">Suspendre</button></div></td></tr>
+        <tr><td>GokuYDE</td><td>goku@email.com</td><td>Yaoundé</td><td><span class="status s-active">Actif</span></td><td><div class="action-btns"><button class="btn-del-a" onclick="showToast('⛔ Compte suspendu')">Suspendre</button></div></td></tr>
+        <tr><td>ZoroSan</td><td>zoro@email.com</td><td>Douala</td><td><span class="status s-active">Actif</span></td><td><div class="action-btns"><button class="btn-del-a" onclick="showToast('⛔ Compte suspendu')">Suspendre</button></div></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAIEMENTS -->
+  <div id="admin-paiements" style="display:none">
+    <div class="admin-title">💳 GESTION DES PAIEMENTS</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-n" style="color:#7dff8a">620</div><div class="kpi-l">Abonnements actifs</div></div>
+      <div class="kpi"><div class="kpi-n" style="color:var(--pink)">230</div><div class="kpi-l">Abonnements expirés</div></div>
+      <div class="kpi"><div class="kpi-n" style="color:var(--yellow)">425k</div><div class="kpi-l">Revenus FCFA/mois</div></div>
+      <div class="kpi"><div class="kpi-n" style="color:var(--cyan)">85</div><div class="kpi-l">Relances envoyées</div></div>
+    </div>
+    <div class="admin-table-wrap">
+      <div class="atw-header"><div class="atw-title">Historique des paiements</div></div>
+      <table>
+        <tr><th>Utilisateur</th><th>Méthode</th><th>Montant</th><th>Date</th><th>Statut</th></tr>
+        <tr><td>GokuYDE</td><td>Orange Money</td><td>500 FCFA</td><td>15 Fév 2025</td><td><span class="status s-active">Payé</span></td></tr>
+        <tr><td>ZoroSan</td><td>MTN MoMo</td><td>500 FCFA</td><td>14 Fév 2025</td><td><span class="status s-active">Payé</span></td></tr>
+        <tr><td>NarutoFan237</td><td>Orange Money</td><td>500 FCFA</td><td>15 Jan 2025</td><td><span class="status s-expired">Expiré</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- RAPPELS -->
+  <div id="admin-rappels" style="display:none">
+    <div class="admin-title">🔔 GESTION DES RAPPELS</div>
+    <div class="admin-table-wrap">
+      <div class="atw-header">
+        <div class="atw-title">Rappels activés</div>
+        <button class="btn-add" onclick="showToast('📨 Notification manuelle envoyée !')">Envoyer notif</button>
+      </div>
+      <table>
+        <tr><th>Utilisateur</th><th>Événement</th><th>Date événement</th><th>Type rappel</th><th>Statut</th></tr>
+        <tr><td>NarutoFan237</td><td>Sakura Con Douala</td><td>15 Mars 2025</td><td>J-7</td><td><span class="status s-active">Planifié</span></td></tr>
+        <tr><td>GokuYDE</td><td>Tournoi Gaming</td><td>22 Mars 2025</td><td>J-3</td><td><span class="status s-active">Planifié</span></td></tr>
+        <tr><td>ZoroSan</td><td>Cosplay #5</td><td>05 Avr 2025</td><td>J-1</td><td><span class="status s-pending">En attente</span></td></tr>
+        <tr><td>NarutoFan237</td><td>Nuit des Animés</td><td>12 Avr 2025</td><td>J-7</td><td><span class="status s-active">Planifié</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</div>
+
+<!-- TOAST -->
+
+<div class="toast" id="toast"><span>🔔</span><span id="toast-msg"></span></div>
+
+<script>
+const eventsData = [
+  {emoji:'🌸',city:'Douala',name:'Sakura Con Douala 2025',date:'15 Mars 2025',lieu:'Palais des Congrès, Douala',prix:'Entrée gratuite',desc:'La grande convention anime de Douala revient pour une 5ème édition encore plus grande ! Cosplay, jeux, projections, vente de merch, concours et bien plus encore sur 3 jours non-stop.',bg:'ci1'},
+  {emoji:'🎮',city:'Yaoundé',name:'Tournoi Gaming Anime',date:'22 Mars 2025',lieu:'Cyber Arena, Centre-ville Yaoundé',prix:'500 FCFA',desc:'Tournois Dragon Ball, Naruto, One Piece Arena. Des prizes incroyables pour les meilleurs joueurs de Yaoundé et au-delà !',bg:'ci2'},
+  {emoji:'🎭',city:'Douala',name:'Concours Cosplay #5',date:'05 Avril 2025',lieu:'Espace Douala, Akwa',prix:'1 000 FCFA',desc:'Concours cosplay avec jury professionnel. Déguisez-vous en votre personnage préféré et gagnez des prix exclusifs !',bg:'ci3'},
+  {emoji:'🎬',city:'Yaoundé',name:'Nuit des Animés',date:'12 Avril 2025',lieu:'Ciné Wouri, Yaoundé',prix:'2 000 FCFA',desc:'Projection de films Ghibli et épisodes cultes toute la nuit. Une expérience immersive pour tous les fans d\'anime !',bg:'ci4'},
+  {emoji:'🛍️',city:'Douala',name:'Vente Manga & Merch',date:'20 Avril 2025',lieu:'Centre Commercial Bonanjo',prix:'Entrée gratuite',desc:'Marché spécial manga, figurines, cartes, vêtements et merch anime. Des dizaines de vendeurs réunis pour les fans !',bg:'ci1'},
+  {emoji:'🌿',city:'Yaoundé',name:'Otaku Picnic Yaoundé',date:'03 Mai 2025',lieu:'Parc Mvog-Betsi, Yaoundé',prix:'Entrée gratuite',desc:'Rassemblement décontracté au parc : cosplay optionnel, jeux de société, musique japonaise et bonne ambiance garantie !',bg:'ci2'},
+];
+
+const mapEvents = [
+  {name:'Sakura Con Douala 2025',date:'15 Mars 2025',lieu:'Palais des Congrès',city:'douala',lat:4.0511,lng:9.7679,icon:'🌸'},
+  {name:'Concours Cosplay #5',date:'05 Avr 2025',lieu:'Espace Douala, Akwa',city:'douala',lat:4.0483,lng:9.7029,icon:'🎭'},
+  {name:'Vente Manga & Merch',date:'20 Avr 2025',lieu:'C.C. Bonanjo',city:'douala',lat:4.0434,lng:9.6954,icon:'🛍️'},
+  {name:'Tournoi Gaming Anime',date:'22 Mars 2025',lieu:'Cyber Arena',city:'yaounde',lat:3.8665,lng:11.5164,icon:'🎮'},
+  {name:'Nuit des Animés',date:'12 Avr 2025',lieu:'Ciné Wouri',city:'yaounde',lat:3.8690,lng:11.5215,icon:'🎬'},
+  {name:'Otaku Picnic Yaoundé',date:'03 Mai 2025',lieu:'Parc Mvog-Betsi',city:'yaounde',lat:3.8520,lng:11.5020,icon:'🌿'},
+];
+
+let map, mapInited = false, prevPage = 'accueil';
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const nl = document.getElementById('nl-' + id);
+  if (nl) nl.classList.add('active');
+  if (id !== 'detail') prevPage = id;
+  if (id === 'carte' && !mapInited) { setTimeout(initMap, 100); mapInited = true; }
+  window.scrollTo(0,0);
+}
+
+function goBack() { showPage(prevPage); }
+
+function showDetail(i) {
+  const ev = eventsData[i];
+  document.getElementById('detail-banner').className = 'detail-banner ' + ev.bg;
+  document.getElementById('detail-banner').textContent = ev.emoji;
+  document.getElementById('detail-city').textContent = ev.city;
+  document.getElementById('detail-city').className = 'detail-city ' + (ev.city === 'Douala' ? 'city-d' : 'city-y');
+  document.getElementById('detail-title').textContent = ev.name;
+  document.getElementById('detail-date').textContent = ev.date;
+  document.getElementById('detail-lieu').textContent = ev.lieu;
+  document.getElementById('detail-prix').textContent = ev.prix;
+  document.getElementById('detail-desc').textContent = ev.desc;
+  showPage('detail');
+}
+
+function initMap() {
+  map = L.map('map', { center:[4.2,10.6], zoom:7, attributionControl:false });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom:19 }).addTo(map);
+
+  const cl = document.getElementById('carte-list');
+  cl.innerHTML = '';
+
+  mapEvents.forEach((ev, i) => {
+    const color  = ev.city === 'douala' ? '#FF2D78' : '#00E5FF';
+    const shadow = ev.city === 'douala' ? 'rgba(255,45,120,.6)' : 'rgba(0,229,255,.6)';
+    const icon = L.divIcon({
+      className:'',
+      html:`<div style="width:34px;height:34px;border-radius:50%;background:${color};border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:.95rem;box-shadow:0 0 12px ${shadow};cursor:pointer;">${ev.icon}</div>`,
+      iconSize:[34,34], iconAnchor:[17,17]
+    });
+    const m = L.marker([ev.lat,ev.lng],{icon}).addTo(map);
+    m.bindPopup(`<div class="popup-n">${ev.name}</div><div class="popup-d">📍 ${ev.lieu}</div><div class="popup-d">📅 ${ev.date}</div>`, {maxWidth:220});
+
+    const card = document.createElement('div');
+    card.className = 'list-card ' + ev.city;
+    card.id = 'lc-' + i;
+    card.innerHTML = `
+      <div class="lc-top">
+        <div class="lc-name">${ev.name}</div>
+        <div class="ev-badge ${ev.city==='douala'?'bc':'bg3'}">${ev.icon}</div>
+      </div>
+      <div class="lc-meta">📍 ${ev.city==='douala'?'Douala':'Yaoundé'} &nbsp;·&nbsp; 📅 ${ev.date}</div>
+      <div class="lc-lieu">${ev.lieu}</div>
+      <button class="remind-btn" id="rb-${i}" onclick="toggleRemind(${i},event)">🔕 Me rappeler</button>
+    `;
+    card.addEventListener('click', e => {
+      if (e.target.classList.contains('remind-btn')) return;
+      document.querySelectorAll('.list-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      map.setView([ev.lat,ev.lng], 14, {animate:true});
+      m.openPopup();
+    });
+    cl.appendChild(card);
+  });
+}
+
+function toggleRemind(i, e) {
+  e.stopPropagation();
+  const btn = document.getElementById('rb-' + i);
+  if (btn.classList.contains('on')) {
+    btn.classList.remove('on');
+    btn.textContent = '🔕 Me rappeler';
+    showToast('Rappel supprimé');
+  } else {
+    btn.classList.add('on');
+    btn.textContent = '🔔 Rappel activé';
+    showToast('🔔 Rappel activé !');
+  }
+}
+
+function switchAuthTab(el, tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('login-form').style.display    = tab==='login'    ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab==='register' ? 'block' : 'none';
+}
+
+function showAdminSection(s) {
+  ['dashboard','evenements','utilisateurs','paiements','rappels'].forEach(x => {
+    document.getElementById('admin-'+x).style.display = x===s ? 'block' : 'none';
+  });
+  document.querySelectorAll('.admin-menu a').forEach(a => a.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+
+</body>
+</html>
